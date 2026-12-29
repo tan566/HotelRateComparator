@@ -1,0 +1,49 @@
+services:
+  - type: web
+    name: hotel-rate-comparator-api
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build:shared && npm run build:api
+    startCommand: npm run start:api
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: CORS_ORIGIN
+        sync: false
+      - key: SUPPLIER_BASE_URL
+        sync: false
+      - key: TEMPORAL_ADDRESS
+        sync: false
+      - key: TEMPORAL_NAMESPACE
+        sync: false
+      - key: TEMPORAL_TASK_QUEUE
+        value: hotel-rate-comparator
+      - key: TEMPORAL_TLS
+        value: "true"
+      - key: TEMPORAL_API_KEY
+        sync: false
+      - key: SUPPLIER_TIMEOUT_MS
+        value: "5000"
+
+  - type: worker
+    name: hotel-rate-comparator-worker
+    runtime: node
+    plan: starter
+    buildCommand: npm install --include=dev && npm run build:shared && npm run build:worker
+    startCommand: npm run start:worker
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SUPPLIER_BASE_URL
+        sync: false
+      - key: TEMPORAL_ADDRESS
+        sync: false
+      - key: TEMPORAL_NAMESPACE
+        sync: false
+      - key: TEMPORAL_TASK_QUEUE
+        value: hotel-rate-comparator
+      - key: TEMPORAL_TLS
+        value: "true"
+      - key: TEMPORAL_API_KEY
+        sync: false

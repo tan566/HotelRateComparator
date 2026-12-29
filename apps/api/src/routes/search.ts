@@ -23,7 +23,8 @@ export function createSearchRouter(temporalService: TemporalClientService): Rout
       `hotel-search-${city.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${crypto.randomUUID().slice(0, 8)}`;
 
     const supplierBaseUrl =
-      process.env.SUPPLIER_BASE_URL || `http://localhost:${process.env.API_PORT || 4000}`;
+      process.env.SUPPLIER_BASE_URL ||
+      `http://localhost:${process.env.API_PORT || process.env.PORT || 4000}`;
     const envTimeout = Number(process.env.SUPPLIER_TIMEOUT_MS);
     const defaultTimeoutMs = Number.isFinite(envTimeout) && envTimeout > 0 ? envTimeout : 5000;
 

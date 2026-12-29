@@ -15,13 +15,24 @@ export interface TemporalConfig {
   address: string;
   namespace: string;
   taskQueue: string;
+  apiKey?: string;
+  tls: boolean;
 }
 
 export function getTemporalConfig(): TemporalConfig {
+  const apiKey = process.env.TEMPORAL_API_KEY?.trim() || undefined;
+  const tlsEnv = process.env.TEMPORAL_TLS?.trim().toLowerCase();
+  const tls =
+    tlsEnv === 'true' ||
+    tlsEnv === '1' ||
+    (tlsEnv !== 'false' && tlsEnv !== '0' && Boolean(apiKey));
+
   return {
     address: process.env.TEMPORAL_ADDRESS || 'localhost:7233',
     namespace: process.env.TEMPORAL_NAMESPACE || 'default',
     taskQueue: process.env.TEMPORAL_TASK_QUEUE || 'hotel-rate-comparator',
+    apiKey,
+    tls,
   };
 }
 
@@ -42,7 +53,16 @@ export function createTemporalClientService(): TemporalClientService {
 
   async function getClient(): Promise<Client> {
     if (!clientPromise) {
-      clientPromise = Connection.connect({ address: config.address })
+      clientPromise = Connection.connect({
+        address: config.address,
+        ...(config.tls ? { tls: true } : {}),
+        ...(config.apiKey
+          ? {
+              apiKey: config.apiKey,
+              metadata: { 'temporal-namespace': config.namespace },
+            }
+          : {}),
+      })
         .then((connection) => new Client({ connection, namespace: config.namespace }))
         .catch((err) => {
           clientPromise = null;

@@ -9,9 +9,26 @@ async function run(): Promise<void> {
   const address = process.env.TEMPORAL_ADDRESS || 'localhost:7233';
   const namespace = process.env.TEMPORAL_NAMESPACE || 'default';
   const taskQueue = process.env.TEMPORAL_TASK_QUEUE || 'hotel-rate-comparator';
+  const apiKey = process.env.TEMPORAL_API_KEY?.trim() || undefined;
+  const tlsEnv = process.env.TEMPORAL_TLS?.trim().toLowerCase();
+  const tls =
+    tlsEnv === 'true' ||
+    tlsEnv === '1' ||
+    (tlsEnv !== 'false' && tlsEnv !== '0' && Boolean(apiKey));
 
-  console.log(`[worker] Connecting to Temporal at ${address} (namespace: ${namespace})...`);
-  const connection = await NativeConnection.connect({ address });
+  console.log(
+    `[worker] Connecting to Temporal at ${address} (namespace: ${namespace}, tls: ${tls}, apiKey: ${apiKey ? 'set' : 'none'})...`
+  );
+  const connection = await NativeConnection.connect({
+    address,
+    ...(tls ? { tls: true } : {}),
+    ...(apiKey
+      ? {
+          apiKey,
+          metadata: { 'temporal-namespace': namespace },
+        }
+      : {}),
+  });
 
   try {
     const worker = await Worker.create({
