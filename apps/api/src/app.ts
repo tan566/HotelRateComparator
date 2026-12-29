@@ -6,6 +6,7 @@ import {
   createTemporalClientService,
   TemporalClientService,
 } from './temporal/client';
+import { createDirectSearchService } from './temporal/direct';
 
 export interface CreateAppOptions {
   temporalService?: TemporalClientService;
@@ -14,7 +15,10 @@ export interface CreateAppOptions {
 
 export function createApp(options: CreateAppOptions = {}): Express {
   const app = express();
-  const temporalService = options.temporalService ?? createTemporalClientService();
+  const executionMode = (process.env.EXECUTION_MODE || 'temporal').trim().toLowerCase();
+  const temporalService =
+    options.temporalService ??
+    (executionMode === 'direct' ? createDirectSearchService() : createTemporalClientService());
   const corsOrigin = options.corsOrigin ?? process.env.CORS_ORIGIN ?? '*';
 
   app.use(
@@ -30,6 +34,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
     res.json({
       status: 'ok',
       service: 'hotel-rate-comparator-api',
+      executionMode,
       temporal,
       timestamp: new Date().toISOString(),
     });
