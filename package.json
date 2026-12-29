@@ -1,0 +1,38 @@
+{
+  "name": "hotel-rate-comparator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack Hotel Rate Comparator orchestrated with Temporal TypeScript SDK",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@hotel-rate/shared && npm run build --workspace=@hotel-rate/api && npm run build --workspace=@hotel-rate/worker && npm run build --workspace=@hotel-rate/web",
+    "build:shared": "npm run build --workspace=@hotel-rate/shared",
+    "build:api": "npm run build --workspace=@hotel-rate/api",
+    "build:worker": "npm run build --workspace=@hotel-rate/worker",
+    "build:web": "npm run build --workspace=@hotel-rate/web",
+    "dev:api": "npm run dev --workspace=@hotel-rate/api",
+    "dev:worker": "npm run dev --workspace=@hotel-rate/worker",
+    "dev:web": "npm run dev --workspace=@hotel-rate/web",
+    "dev": "concurrently -n api,worker,web -c cyan,magenta,green \"npm run dev:api\" \"npm run dev:worker\" \"npm run dev:web\"",
+    "start:api": "npm run start --workspace=@hotel-rate/api",
+    "start:worker": "npm run start --workspace=@hotel-rate/worker",
+    "typecheck": "npm run typecheck --workspace=@hotel-rate/shared && npm run typecheck --workspace=@hotel-rate/api && npm run typecheck --workspace=@hotel-rate/worker && npm run typecheck --workspace=@hotel-rate/web",
+    "test": "npm run build:shared && npm run build:worker && jest --runInBand",
+    "test:unit": "jest --runInBand tests/unit",
+    "test:api": "jest --runInBand tests/api",
+    "test:workflow": "npm run build:shared && npm run build:worker && jest --runInBand tests/workflow",
+    "clean": "node -e \"const fs=require('fs');['packages/shared/dist','apps/api/dist','apps/worker/dist','apps/web/dist'].forEach(p=>fs.rmSync(p,{recursive:true,force:true}))\""
+  },
+  "devDependencies": {
+    "@temporalio/testing": "^1.28.0",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.10.0",
+    "concurrently": "^9.1.2",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.2.5",
+    "typescript": "^5.7.2"
+  }
+}
