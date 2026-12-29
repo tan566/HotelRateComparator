@@ -9,11 +9,41 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
-      # Uses in-process execution on Render Free tier (no Temporal Cloud or paid Worker needed).
-      # Set EXECUTION_MODE=temporal and add TEMPORAL_ADDRESS/NAMESPACE/API_KEY to use Temporal Cloud.
-      - key: EXECUTION_MODE
-        value: direct
       - key: CORS_ORIGIN
+        sync: false
+      - key: SUPPLIER_BASE_URL
+        sync: false
+      - key: TEMPORAL_ADDRESS
+        sync: false
+      - key: TEMPORAL_NAMESPACE
+        sync: false
+      - key: TEMPORAL_TASK_QUEUE
+        value: hotel-rate-comparator
+      - key: TEMPORAL_TLS
+        value: "true"
+      - key: TEMPORAL_API_KEY
         sync: false
       - key: SUPPLIER_TIMEOUT_MS
         value: "5000"
+
+  - type: worker
+    name: hotel-rate-comparator-worker
+    runtime: node
+    plan: starter
+    buildCommand: npm install --include=dev && npm run build:shared && npm run build:worker
+    startCommand: npm run start:worker
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SUPPLIER_BASE_URL
+        sync: false
+      - key: TEMPORAL_ADDRESS
+        sync: false
+      - key: TEMPORAL_NAMESPACE
+        sync: false
+      - key: TEMPORAL_TASK_QUEUE
+        value: hotel-rate-comparator
+      - key: TEMPORAL_TLS
+        value: "true"
+      - key: TEMPORAL_API_KEY
+        sync: false

@@ -6,7 +6,7 @@ import {
   createTemporalClientService,
   TemporalClientService,
 } from './temporal/client';
-import { createDirectSearchService } from './temporal/direct';
+import { createDirectSearchService } from './temporal/directService';
 
 export interface CreateAppOptions {
   temporalService?: TemporalClientService;
